@@ -5,6 +5,7 @@ Browser checks for the page (needs Playwright with Chromium; skipped without it)
 Run:  python tests/ui_test.py   (smoke_test.py runs it too)
 """
 
+import json
 import shutil
 import re
 import sys
@@ -223,6 +224,16 @@ def main():
             page.wait_for_selector("#updResult:not([hidden])")
             check("You have the latest" in page.inner_text("#updSummary") and page.is_hidden("#updRunBox"),
                   "...Check for updates says when this copy is the latest, with no Update button")
+            page.route("**/api/update/check", lambda route: route.fulfill(
+                status=200, content_type="application/json",
+                body=json.dumps({"this_version": "0.9.4", "latest_version": "0.9.4", "newer_version": False,
+                                 "changed": ["web/app.js"], "news": ["A made-up change"], "more_news": 0,
+                                 "windows": True})))
+            page.click("#updCheck")
+            page.wait_for_selector("#updRunBox:not([hidden])")
+            check(page.inner_text("#updSummary").startswith("Newer changes are available. They aren't"),
+                  "...newer changes end with a full stop before the explanation, and Update now is offered")
+            page.unroute("**/api/update/check")
             # Models section
             page.goto(f"http://127.0.0.1:{port}/#/settings/models")
             page.wait_for_selector("#modelTable table")

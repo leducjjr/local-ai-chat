@@ -1944,9 +1944,9 @@ async function checkForUpdates() {
     const r = await api('POST', '/api/update/check', {});
     const newer = r.newer_version, changed = r.changed.length > 0;
     $('#updSummary').replaceChildren(
-      newer ? el('b', {}, `Hearthvault ${r.latest_version} is available`) :
-      changed ? el('b', {}, 'Newer changes are available') : el('b', {}, 'You have the latest.'),
-      newer ? ` (this copy is ${r.this_version}).` :
+      newer ? el('b', {}, `Hearthvault ${r.latest_version} is available.`) :
+      changed ? el('b', {}, 'Newer changes are available.') : el('b', {}, 'You have the latest.'),
+      newer ? ` This copy is ${r.this_version}.` :
       changed ? ` They aren't a numbered release yet (both are ${r.this_version}); Hearthvault is still in development.` : '');
     $('#updNews').replaceChildren(...(newer || changed ? r.news : []).map(n => {
       const li = el('li');
