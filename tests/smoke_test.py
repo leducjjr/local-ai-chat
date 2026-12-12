@@ -1119,6 +1119,11 @@ def run(tmp):
     check(len(sys_all) == 1 and "web_search" in sys_all[0]["content"] and "Report as a table." in sys_all[0]["content"]
           and "follow them" in sys_all[0]["content"], "with Web on, the web note joins the same single message and points to the chat's instructions")
     print("\nUpdates (only when the user clicks)")
+_html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+_sects = re.findall(r'<details class="sect"[^>]*data-sect="([^"]+)"', _html)
+_toc = re.search(r'<nav class="toc".*?</nav>', _html, re.S).group(0)
+check("every Settings section has a link at the top of Settings",
+      all(f'href="#/settings/{s}"' in _toc for s in _sects), [s for s in _sects if f'href="#/settings/{s}"' not in _toc])
     root = Path(app.__file__).resolve().parent
     files = {f: (root / f).read_bytes() for f in app.UPDATE_FILES + ("CHANGELOG.md",)}
     app.UPDATE_RAW = f"http://127.0.0.1:{fake_port}/updates"
